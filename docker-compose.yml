@@ -1,0 +1,71 @@
+# Emissor NFS-e ENTHUS — stack base (homologação).
+# Para SEFIN real com certificado A1:
+#   docker compose -f docker-compose.yml -f docker-compose.sefin.yml up -d --build
+name: nfse-enthus
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nfse}
+      POSTGRES_USER: ${POSTGRES_USER:-nfse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nfse} -d ${POSTGRES_DB:-nfse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-prod}
+      APP_SECRET_KEY: ${APP_SECRET_KEY:?defina APP_SECRET_KEY no .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-nfse}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nfse}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_NAME: ${COOKIE_NAME:-nfse_session}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      NFSE_ENV: ${NFSE_ENV:-homologacao}
+      NFSE_PRODUCTION_CONFIRMED: ${NFSE_PRODUCTION_CONFIRMED:-false}
+      NFSE_PROVIDER: ${NFSE_PROVIDER:-mock}
+      NFSE_SIGNATURE_ALGORITHM: ${NFSE_SIGNATURE_ALGORITHM:-sha1}
+      NFSE_HTTP_TIMEOUT: ${NFSE_HTTP_TIMEOUT:-30}
+      NFSE_DPS_LAYOUT: ${NFSE_DPS_LAYOUT:-auto}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-ENTHUS Consultoria}
+      EMAIL_HOMOLOG_REDIRECT: ${EMAIL_HOMOLOG_REDIRECT:-}
+      DANFSE_SOURCE: ${DANFSE_SOURCE:-oficial_com_fallback}
+    volumes:
+      - xmldata:/var/lib/nfse/xml
+      - applogs:/var/log/nfse
+      - ./Dados:/data:ro
+    expose:
+      - "8000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+
+volumes:
+  pgdata:
+  xmldata:
+  applogs:

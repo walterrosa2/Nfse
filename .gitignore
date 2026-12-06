@@ -1,0 +1,63 @@
+# Segredos e certificados (NUNCA versionar)
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key
+secrets/*
+!secrets/README.md
+
+# Dados com informações de clientes (PII)
+Dados/*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+*.db
+
+# Runtime
+logs/
+storage/
+backups/
+_trash/
+
+# Node
+node_modules/
+frontend/dist/
+coverage/
+*.log
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.vscode/
+.idea/
+
+# Evidências locais com dados de clientes / saídas de teste
+artifacts/screenshots/
+frontend/test-results/
+frontend/playwright-report/
+artifacts/homologacao/
+
+# Claude Code: permissoes pessoais (nao versionar)
+.claude/settings.local.json
+
+# Artefatos locais e builds
+frontend/tsconfig.tsbuildinfo
+knowledge/sessions.md
+knowledge/sessions.jsonl
+*.dump
+*.sqlite
+*.sqlite3

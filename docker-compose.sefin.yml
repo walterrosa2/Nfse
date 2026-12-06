@@ -1,0 +1,23 @@
+# Override para integração REAL com a SEFIN Nacional (mTLS + assinatura com A1).
+# Coloque os arquivos em ./secrets (nunca versionados):
+#   secrets/nfse_cert.pfx          certificado A1 da ENTHUS
+#   secrets/nfse_cert_password     somente a senha do PFX
+services:
+  backend:
+    environment:
+      NFSE_PROVIDER: sefin
+      NFSE_CERT_PATH: /run/secrets/nfse_cert.pfx
+      NFSE_CERT_PASSWORD_FILE: /run/secrets/nfse_cert_password
+    secrets:
+      - nfse_cert.pfx
+      - nfse_cert_password
+    volumes:
+      # Certificados A1 das demais empresas (multi-emitente): secrets/emitentes/<CNPJ>/cert.pfx + password.
+      # A ENTHUS continua usando os secrets acima; esta pasta pode ficar vazia.
+      - ./secrets/emitentes:/run/nfse-certs:ro
+
+secrets:
+  nfse_cert.pfx:
+    file: ./secrets/nfse_cert.pfx
+  nfse_cert_password:
+    file: ./secrets/nfse_cert_password
